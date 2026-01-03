@@ -1,0 +1,32 @@
+import pdfplumber
+import pandas as pd
+import os
+
+def extrair_pdf_para_excel(arquivo_pdf):
+    print(f"Lendo o arquivo: {arquivo_pdf}...")
+    
+    dados_extraidos = []
+    
+    # 1. Abre o PDF e extrai o texto/tabelas
+    with pdfplumber.open(arquivo_pdf) as pdf:
+        for pagina in pdf.pages:
+            texto = pagina.extract_text()
+            # Aqui simulamos a quebra de linha do PDF para virar linhas de Excel
+            linhas = texto.split('\n')
+            for linha in linhas:
+                dados_extraidos.append(linha)
+
+    # 2. Transforma em uma planilha organizada
+    df = pd.DataFrame(dados_extraidos, columns=['Conteúdo do PDF'])
+    
+    # 3. Salva o resultado
+    nome_saida = "Dados_Extraidos_do_PDF.xlsx"
+    df.to_excel(nome_saida, index=False)
+    
+    print(f"SUCESSO! Dados salvos em: {nome_saida}")
+
+# Teste automático se o arquivo existir
+if os.path.exists("Relatorio_Final_Cliente.pdf"):
+    extrair_pdf_para_excel("Relatorio_Final_Cliente.pdf")
+else:
+    print("Coloque um arquivo chamado 'Relatorio_Final_Cliente.pdf' na pasta para testar.")
